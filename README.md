@@ -6,6 +6,7 @@ Case técnico para o Estágio em Ciência de Dados (VTEX CX Platform, time de AI
 |---|---|
 | 1. Análise exploratória | [`notebooks/01_eda_weni_eval.ipynb`](notebooks/01_eda_weni_eval.ipynb) |
 | 2. Agente de IA | [`notebooks/02_ai_agent.ipynb`](notebooks/02_ai_agent.ipynb) + demo web em [`app/`](app/) |
+| Demo online | <http://caselli-vtex-sac.duckdns.org/> |
 | Relatório | este README + [`reports/report.md`](reports/report.md) |
 
 ## Estrutura
@@ -78,4 +79,13 @@ Para atualizar, repita os passos 2 e 3. Para testar localmente: `docker build -t
 
 ## Conclusões sobre o dataset
 
-_TODO: resumo das principais conclusões da EDA (ver `reports/report.md`)._
+O WeniEval parece ser um benchmark sintético para avaliar agentes de atendimento com base de conhecimento (RAG), com cada cenário (`id`) traduzido em pt-br, en-us e es-es.
+
+O dataset não é tão confiável para e-commerce, no sentido de que poucas perguntas de `classification` são sobre o tema (só 7,6% são de comércio/SAC). Mas ele é confiável como base de `text_generation` para e-commerce e de `refusal_input`, seja por comportamento tóxico ou não. Não se trata de descartá-lo, mas de tratar estes problemas antes de avaliar:
+
+- **Vazamento de rótulo:** `data_category`, `data_category_QA` e `chosen_class_id` são redundantes, `chunk_score` só repete a categoria e os campos vazios entregam as linhas tóxicas.
+- **Rótulos errados:** 17 em `classification` e 11 recusas que o `content` responde (mais 6 duvidosas).
+- **Viés de posição:** responder sempre `A1` acerta 17%, contra 10,2% do acaso; a sobreposição de palavras chega a 72,7% e o SBERT a 87,9%, sem treino.
+- **Tradução:** traduções ruins, chunks em espanhol que estão em inglês e 3 ids que não existem nos 3 idiomas.
+
+Detalhes, a avaliação do agente e as limitações estão em [`reports/report.md`](reports/report.md).
