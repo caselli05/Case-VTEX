@@ -65,9 +65,7 @@ A demo roda num container Docker (`Dockerfile` + `requirements-app.txt`) que só
 2. Na raiz do projeto (PowerShell), empacotar só o que o container precisa e gerar um `app.env` apenas com o provedor e a chave (via `python-dotenv`, porque o `--env-file` do Docker não remove comentários nem espaços do fim da linha):
    ```powershell
    git archive -o case-agent.tar.gz HEAD Dockerfile .dockerignore requirements-app.txt app src deploy/ec2
-   .venv\Scripts\python -c "from dotenv import dotenv_values; v=dotenv_values('.env'); open('app.env','w',newline='
-').write(''.join(f'{k}={v[k]}
-' for k in ('LLM_PROVIDER','LLM_MODEL','GROQ_API_KEY') if v.get(k)))"
+   .venv\Scripts\python -c "from dotenv import dotenv_values; v=dotenv_values('.env'); open('app.env','w',newline='\n').write(''.join(f'{k}={v[k]}\n' for k in ('LLM_PROVIDER','LLM_MODEL','GROQ_API_KEY') if v.get(k)))"
    ```
 3. Enviar e rodar o setup (o build leva alguns minutos):
    ```powershell
