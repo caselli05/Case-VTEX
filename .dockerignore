@@ -1,0 +1,6 @@
+# Allowlist: only what the web demo needs goes into the image
+*
+!requirements-app.txt
+!src/
+!app/
+**/__pycache__

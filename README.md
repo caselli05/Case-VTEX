@@ -57,6 +57,20 @@ O dataset ([`Weni/WeniEval-Benchmark-2.0.0`](https://huggingface.co/datasets/Wen
 
 As respostas de LLM usadas no notebook 02 ficam em cache em `data/*.parquet`. Como `data/` não é versionado, a primeira execução num clone limpo chama a API do provedor configurado e, por isso, demora mais.
 
+## Deploy da demo (Hugging Face Spaces)
+
+A demo web roda num container Docker (`Dockerfile` + `requirements-app.txt`), que só leva `app/` e `src/`. O modelo Sentence-BERT e o dataset são baixados no build.
+
+1. Criar um Space com SDK **Docker** em <https://huggingface.co/new-space>.
+2. Em *Settings → Variables and secrets*, criar o secret `GROQ_API_KEY` (ou a chave do provedor definido em `LLM_PROVIDER`).
+3. Enviar os arquivos (requer `hf auth login` com um token de escrita):
+   ```bash
+   hf upload <usuario>/<space> . . --repo-type space --include "app/**" "src/**" Dockerfile requirements-app.txt --exclude "**/__pycache__/**"
+   hf upload <usuario>/<space> deploy/hf_space/README.md README.md --repo-type space
+   ```
+
+Para testar localmente: `docker build -t case-agent .` e `docker run -p 7860:7860 --env-file .env case-agent`, depois abrir <http://localhost:7860>.
+
 ## Conclusões sobre o dataset
 
 _TODO: resumo das principais conclusões da EDA (ver `reports/report.md`)._
