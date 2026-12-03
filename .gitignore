@@ -15,6 +15,8 @@ data/*
 # EC2 deploy artifacts (contain the API key / build output)
 app.env
 *.tar.gz
+*.pem
+*.ppk
 
 # Python
 __pycache__/
