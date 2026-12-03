@@ -62,10 +62,12 @@ As respostas de LLM usadas no notebook 02 ficam em cache em `data/*.parquet`. Co
 A demo roda num container Docker (`Dockerfile` + `requirements-app.txt`) que só leva `app/` e `src/`. O modelo Sentence-BERT e o dataset são baixados no build. O script `deploy/ec2/setup.sh` instala o Docker, cria 2 GB de swap, faz o build e sobe o container na porta 80.
 
 1. No console da AWS, criar uma instância **Amazon Linux 2023**, tipo **t3.small** (2 GB de RAM; a t3.micro, com 1 GB, não comporta o modelo), disco de **20 GiB** e um *security group* liberando **SSH (22)** para o seu IP e **HTTP (80)** para qualquer origem.
-2. Na raiz do projeto (PowerShell), empacotar só o que o container precisa e gerar um `app.env` apenas com o provedor e a chave:
+2. Na raiz do projeto (PowerShell), empacotar só o que o container precisa e gerar um `app.env` apenas com o provedor e a chave (via `python-dotenv`, porque o `--env-file` do Docker não remove comentários nem espaços do fim da linha):
    ```powershell
    git archive -o case-agent.tar.gz HEAD Dockerfile .dockerignore requirements-app.txt app src deploy/ec2
-   Select-String -Path .env -Pattern '^(LLM_PROVIDER|LLM_MODEL|GROQ_API_KEY)=' | ForEach-Object { $_.Line } | Set-Content -Encoding ascii app.env
+   .venv\Scripts\python -c "from dotenv import dotenv_values; v=dotenv_values('.env'); open('app.env','w',newline='
+').write(''.join(f'{k}={v[k]}
+' for k in ('LLM_PROVIDER','LLM_MODEL','GROQ_API_KEY') if v.get(k)))"
    ```
 3. Enviar e rodar o setup (o build leva alguns minutos):
    ```powershell
