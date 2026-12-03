@@ -1,0 +1,25 @@
+# Confidential case brief: must NEVER be committed
+Desafio*.pdf
+tech_case.md
+
+# Local AI-assistant tooling (not part of the deliverable)
+.claude/
+CLAUDE.md
+skills-lock.json
+
+# Data and secrets (never commit)
+data/*
+!data/.gitkeep
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
