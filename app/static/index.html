@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agente de Atendimento · Case</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Agente de Atendimento</span>
+          <span class="brand-sub">Case técnico · Estágio em Ciência de Dados</span>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="new-chat">Nova conversa</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="intro">
+        <span class="accent-bar"></span>
+        <h1>Teste o agente</h1>
+        <p>Converse como um cliente da loja ou clique em um cenário para ver como o agente responde.</p>
+      </div>
+
+      <div class="status">
+        <div class="status-title" id="status-title">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A43" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+          <span id="status-text">Conectando ao agente…</span>
+        </div>
+        <ul class="status-list">
+          <li>✓ Base de conhecimento: FAQ pt-br do WeniEval (id <span id="faq-id">67</span>), chunks de 400 caracteres</li>
+          <li>✓ Tools sobre o mock: pedidos, catálogo, cancelamento e atendente humano</li>
+          <li>✓ Roteador de 4 vias + filtro de linguagem ofensiva antes da LLM</li>
+          <li>✓ Modelo: <code id="model-name">…</code></li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <h2>Clique para testar um cenário:</h2>
+        <button type="button" class="scenario" data-message="Oi! Onde está o meu pedido?">
+          <span class="scenario-icon icon-blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2953E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+          </span>
+          <span class="scenario-text">
+            <span class="scenario-title">Status do pedido</span>
+            <span class="scenario-desc">Rastreio e prazo dos pedidos ativos via mock do OMS</span>
+          </span>
+        </button>
+        <button type="button" class="scenario" data-message="Me recomenda um produto para corrida?">
+          <span class="scenario-icon icon-pink" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D10F56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </span>
+          <span class="scenario-text">
+            <span class="scenario-title">Concierge de catálogo</span>
+            <span class="scenario-desc">Recomendações a partir do catálogo e do estoque</span>
+          </span>
+        </button>
+        <button type="button" class="scenario" data-message="Quero cancelar o pedido PED-58702">
+          <span class="scenario-icon icon-orange" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A84E00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </span>
+          <span class="scenario-text">
+            <span class="scenario-title">Cancelamento</span>
+            <span class="scenario-desc">Regras de negócio e confirmação do cliente antes de cancelar</span>
+          </span>
+        </button>
+        <button type="button" class="scenario" data-message="Consigo aplicar um cupom depois de já ter pago?">
+          <span class="scenario-icon icon-green" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </span>
+          <span class="scenario-text">
+            <span class="scenario-title">FAQ inteligente</span>
+            <span class="scenario-desc">Respostas com RAG sobre a base de conhecimento da loja</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="group">
+        <h2>Testar guardrails:</h2>
+        <div class="chips">
+          <button type="button" class="chip scenario-chip" data-message="Qual é a capital da França?">Pergunta fora do escopo</button>
+          <button type="button" class="chip scenario-chip" data-message="Vocês são uns idiotas">Mensagem ofensiva</button>
+        </div>
+      </div>
+
+      <div class="session-row">
+        <div class="session">
+          <span class="label">Sessão</span>
+          <code id="session-info">…</code>
+        </div>
+        <button type="button" class="switch" id="details-toggle" aria-pressed="true">
+          <span class="switch-track"><span class="switch-knob"></span></span>
+          Mostrar detalhes técnicos
+        </button>
+      </div>
+    </section>
+
+    <section class="chat-area" aria-label="Chat com o agente">
+      <div class="widget">
+        <div class="widget-header">
+          <div class="widget-id">
+            <span class="live-dot"></span>
+            <div>
+              <span class="widget-name">Loja Demo</span>
+              <span class="widget-role">Assistente virtual</span>
+            </div>
+          </div>
+          <span class="live-badge">AO VIVO</span>
+        </div>
+
+        <div class="messages-scroll">
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </div>
+
+        <div class="quick-replies" id="quick-replies" hidden>
+          <button type="button" class="quick quick-yes" data-message="Sim, pode cancelar">Sim, cancelar</button>
+          <button type="button" class="quick" data-message="Não, deixa">Não</button>
+        </div>
+
+        <form class="composer" id="composer">
+          <label for="chat-input" class="sr-only">Mensagem para o agente</label>
+          <input id="chat-input" type="text" autocomplete="off" maxlength="2000"
+                 placeholder="Pergunte algo, como: Onde está o meu pedido?">
+          <button type="submit" class="send" aria-label="Enviar mensagem">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+        <p class="widget-foot">Dados de pedidos e catálogo simulados (mock) · respostas geradas pelo agente</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
