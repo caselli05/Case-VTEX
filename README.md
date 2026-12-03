@@ -59,17 +59,19 @@ As respostas de LLM usadas no notebook 02 ficam em cache em `data/*.parquet`. Co
 
 ## Deploy da demo (Hugging Face Spaces)
 
-A demo web roda num container Docker (`Dockerfile` + `requirements-app.txt`), que só leva `app/` e `src/`. O modelo Sentence-BERT e o dataset são baixados no build.
+A demo roda num Space com SDK **Gradio** (plano grátis, CPU basic). O Space só executa `space_app.py`, que sobe o servidor FastAPI de `app/server.py` na porta 7860, com a mesma página de `app/static/`. Os arquivos próprios do Space ficam em `deploy/hf_space/` (card, `requirements.txt` e ponto de entrada).
 
-1. Criar um Space com SDK **Docker** em <https://huggingface.co/new-space>.
+1. Criar um Space com SDK **Gradio** (template em branco) em <https://huggingface.co/new-space>.
 2. Em *Settings → Variables and secrets*, criar o secret `GROQ_API_KEY` (ou a chave do provedor definido em `LLM_PROVIDER`).
 3. Enviar os arquivos (requer `hf auth login` com um token de escrita):
    ```bash
-   hf upload <usuario>/<space> . . --repo-type space --include "app/**" "src/**" Dockerfile requirements-app.txt --exclude "**/__pycache__/**"
-   hf upload <usuario>/<space> deploy/hf_space/README.md README.md --repo-type space
+   hf upload <usuario>/<space> . . --repo-type space --include "app/**" "src/**" --exclude "**/__pycache__/**"
+   hf upload <usuario>/<space> deploy/hf_space . --repo-type space
    ```
 
-Para testar localmente: `docker build -t case-agent .` e `docker run -p 7860:7860 --env-file .env case-agent`, depois abrir <http://localhost:7860>.
+Na primeira inicialização, o Space baixa o modelo Sentence-BERT (~1 GB) e o dataset, o que leva alguns minutos.
+
+Alternativa com Docker (outros provedores ou teste local): `docker build -t case-agent .` e `docker run -p 7860:7860 --env-file .env case-agent`.
 
 ## Conclusões sobre o dataset
 
