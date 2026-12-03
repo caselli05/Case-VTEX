@@ -1,0 +1,6 @@
+# Files that run on Linux (EC2 / Docker) must keep LF line endings,
+# even when exported with git archive on Windows (core.autocrlf=true)
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+requirements-app.txt text eol=lf

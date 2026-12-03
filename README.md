@@ -57,21 +57,24 @@ O dataset ([`Weni/WeniEval-Benchmark-2.0.0`](https://huggingface.co/datasets/Wen
 
 As respostas de LLM usadas no notebook 02 ficam em cache em `data/*.parquet`. Como `data/` não é versionado, a primeira execução num clone limpo chama a API do provedor configurado e, por isso, demora mais.
 
-## Deploy da demo (Hugging Face Spaces)
+## Deploy da demo (AWS EC2)
 
-A demo roda num Space com SDK **Gradio** (plano grátis, CPU basic). O Space só executa `space_app.py`, que sobe o servidor FastAPI de `app/server.py` na porta 7860, com a mesma página de `app/static/`. Os arquivos próprios do Space ficam em `deploy/hf_space/` (card, `requirements.txt` e ponto de entrada).
+A demo roda num container Docker (`Dockerfile` + `requirements-app.txt`) que só leva `app/` e `src/`. O modelo Sentence-BERT e o dataset são baixados no build. O script `deploy/ec2/setup.sh` instala o Docker, cria 2 GB de swap, faz o build e sobe o container na porta 80.
 
-1. Criar um Space com SDK **Gradio** (template em branco) em <https://huggingface.co/new-space>.
-2. Em *Settings → Variables and secrets*, criar o secret `GROQ_API_KEY` (ou a chave do provedor definido em `LLM_PROVIDER`).
-3. Enviar os arquivos (requer `hf auth login` com um token de escrita):
-   ```bash
-   hf upload <usuario>/<space> . . --repo-type space --include "app/**" "src/**" --exclude "**/__pycache__/**"
-   hf upload <usuario>/<space> deploy/hf_space . --repo-type space
+1. No console da AWS, criar uma instância **Amazon Linux 2023**, tipo **t3.small** (2 GB de RAM; a t3.micro, com 1 GB, não comporta o modelo), disco de **20 GiB** e um *security group* liberando **SSH (22)** para o seu IP e **HTTP (80)** para qualquer origem.
+2. Na raiz do projeto (PowerShell), empacotar só o que o container precisa e gerar um `app.env` apenas com o provedor e a chave:
+   ```powershell
+   git archive -o case-agent.tar.gz HEAD Dockerfile .dockerignore requirements-app.txt app src deploy/ec2
+   Select-String -Path .env -Pattern '^(LLM_PROVIDER|LLM_MODEL|GROQ_API_KEY)=' | ForEach-Object { $_.Line } | Set-Content -Encoding ascii app.env
    ```
+3. Enviar e rodar o setup (o build leva alguns minutos):
+   ```powershell
+   scp -i <chave.pem> case-agent.tar.gz app.env ec2-user@<ip-publico>:~
+   ssh -i <chave.pem> ec2-user@<ip-publico> "mkdir -p case-agent && tar -xzf case-agent.tar.gz -C case-agent && bash case-agent/deploy/ec2/setup.sh"
+   ```
+4. Abrir `http://<ip-publico>`. Depois, apagar `case-agent.tar.gz` e `app.env` locais (ambos estão no `.gitignore`).
 
-Na primeira inicialização, o Space baixa o modelo Sentence-BERT (~1 GB) e o dataset, o que leva alguns minutos.
-
-Alternativa com Docker (outros provedores ou teste local): `docker build -t case-agent .` e `docker run -p 7860:7860 --env-file .env case-agent`.
+Para atualizar, repita os passos 2 e 3. Para testar localmente: `docker build -t case-agent .` e `docker run -p 7860:7860 --env-file .env case-agent`.
 
 ## Conclusões sobre o dataset
 

@@ -12,6 +12,10 @@ data/*
 !data/.gitkeep
 .env
 
+# EC2 deploy artifacts (contain the API key / build output)
+app.env
+*.tar.gz
+
 # Python
 __pycache__/
 *.py[cod]

@@ -1,11 +1,11 @@
-# Web demo of the agent (app/). Built for Hugging Face Spaces (Docker SDK),
+# Web demo of the agent (app/). Deployed on EC2 with deploy/ec2/setup.sh;
 # also runs anywhere Docker does:  docker build -t case-agent . && docker run -p 7860:7860 --env-file .env case-agent
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Spaces run the container as user 1000; the app writes its cache to data/
+# Non-root user; the app writes its cache to data/
 RUN useradd -m -u 1000 user
 USER user
 ENV PATH=/home/user/.local/bin:$PATH
